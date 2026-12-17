@@ -13,9 +13,6 @@ public final class Main {
     public static final LocalDate DEMO_DATE = LocalDate.of(2026, 12, 15);
     private static final int BLOCK_MINUTES = 30;
 
-    private Main() {
-    }
-
     public static void main(String[] args) {
         if (args.length > 0 && "--demo".equalsIgnoreCase(args[0])) {
             runReproducibleDemo(System.out);
