@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -15,13 +16,10 @@ import java.util.Scanner;
  * Exercises all six design patterns (MVC, Command, Facade, Strategy, State, Observer) and all
  * Scenario D functional requirements and negative/edge cases without external test dependencies.
  */
-public final class CampusBookingTest {
+public class CampusBookingTest {
     private static final LocalDate DATE = Main.DEMO_DATE;
     private static int passed = 0;
     private static int failed = 0;
-
-    private CampusBookingTest() {
-    }
 
     public static void main(String[] args) {
         run("1. TimeSlot invariants, duration, and half-open overlap rules",
@@ -40,8 +38,8 @@ public final class CampusBookingTest {
                 CampusBookingTest::testObserverReactionsAndSilentFailures);
         run("8. Command pattern: BookCommand, CancelCommand, CompleteCommand via controller path",
                 CampusBookingTest::testCommands);
-        run("9. End-to-end MVC interactive flow & Main --demo reproducible demonstration",
-                CampusBookingTest::testEndToEndMvcAndDemo);
+        run("9. End-to-end MVC scripted console walkthrough (all 6 patterns)",
+                CampusBookingTest::testEndToEndMvcWalkthrough);
 
         System.out.println();
         System.out.println("==========================================");
@@ -50,6 +48,20 @@ public final class CampusBookingTest {
         if (failed > 0) {
             System.exit(1);
         }
+    }
+
+    private static List<Facility> createSeedFacilities() {
+        List<TimeSlot> r01Blocks = new ArrayList<>();
+        for (LocalTime t = LocalTime.of(10, 0); t.isBefore(LocalTime.of(12, 30)); t = t.plusMinutes(30)) {
+            r01Blocks.add(new TimeSlot(LocalDateTime.of(DATE, t), LocalDateTime.of(DATE, t.plusMinutes(30))));
+        }
+        List<TimeSlot> m01Blocks = new ArrayList<>();
+        for (LocalTime t = LocalTime.of(10, 0); t.isBefore(LocalTime.of(12, 0)); t = t.plusMinutes(30)) {
+            m01Blocks.add(new TimeSlot(LocalDateTime.of(DATE, t), LocalDateTime.of(DATE, t.plusMinutes(30))));
+        }
+        return List.of(
+                new Facility("R01", "Study Room", 6, r01Blocks),
+                new Facility("M01", "Meeting Room", 12, m01Blocks));
     }
 
     private static void testTimeSlotRules() {
@@ -74,7 +86,7 @@ public final class CampusBookingTest {
     }
 
     private static void testFacilityRules() {
-        Facility studyRoom = Main.createSeedFacilities().get(0);
+        Facility studyRoom = createSeedFacilities().get(0);
         assertEquals("R01", studyRoom.getId(), "Seed study room ID");
         assertEquals(6, studyRoom.getCapacity(), "Seed study room capacity");
         assertEquals(5, studyRoom.getScheduledBlocks().size(), "R01 has 5 half-hour blocks");
@@ -100,7 +112,6 @@ public final class CampusBookingTest {
         BookingPolicy student = new StudentPolicy();
         BookingPolicy staff = new StaffPolicy();
 
-        // Student boundary: <= 60 minutes allowed, > 60 rejected
         student.validateDuration(Duration.ofMinutes(30));
         student.validateDuration(Duration.ofMinutes(60));
         assertThrows(IllegalArgumentException.class,
@@ -113,7 +124,6 @@ public final class CampusBookingTest {
                 () -> student.validateDuration(Duration.ZERO),
                 "Zero duration rejected");
 
-        // Staff boundary: <= 120 minutes allowed, > 120 rejected
         staff.validateDuration(Duration.ofMinutes(90));
         staff.validateDuration(Duration.ofMinutes(120));
         assertThrows(IllegalArgumentException.class,
@@ -142,7 +152,7 @@ public final class CampusBookingTest {
                 () -> users.requireUser("UNKNOWN"),
                 "Unknown user rejected");
 
-        FacilityCatalog catalog = new FacilityCatalog(Main.createSeedFacilities());
+        FacilityCatalog catalog = new FacilityCatalog(createSeedFacilities());
         assertEquals(2, catalog.listFacilities().size(), "Two seeded facilities");
         assertEquals("R01", catalog.requireFacility("R01").getId(), "Lookup R01");
         assertThrows(IllegalArgumentException.class,
@@ -151,10 +161,9 @@ public final class CampusBookingTest {
     }
 
     private static void testStateTransitions() {
-        Facility room = Main.createSeedFacilities().get(0);
+        Facility room = createSeedFacilities().get(0);
         CampusUser student = new CampusUser("S1", "Alice", UserCategory.STUDENT, new StudentPolicy());
 
-        // Path A: Active -> Cancelled
         Booking b1 = new Booking("B1", student, room, slot(10, 0, 11, 0), 2);
         assertTrue(b1.isActive(), "New booking starts ACTIVE");
         assertEquals("ACTIVE", b1.getStatus(), "Initial status is ACTIVE");
@@ -165,7 +174,6 @@ public final class CampusBookingTest {
         assertThrows(IllegalStateException.class, b1::cancel, "Double cancel throws IllegalStateException");
         assertThrows(IllegalStateException.class, b1::complete, "Completing cancelled booking throws");
 
-        // Path B: Active -> Completed
         Booking b2 = new Booking("B2", student, room, slot(11, 0, 12, 0), 3);
         b2.complete();
         assertFalse(b2.isActive(), "Completed booking is inactive");
@@ -181,31 +189,25 @@ public final class CampusBookingTest {
 
         assertEquals(5, h.facade.viewFreeSlots("R01").size(), "Initially 5 free blocks on R01");
 
-        // Student books 10:00-11:00 (60 min)
         Booking b1 = h.facade.book("S1", "R01", slot(10, 0, 11, 0), 3);
         assertEquals("B1", b1.getId(), "First booking ID is B1");
         assertEquals(3, h.facade.viewFreeSlots("R01").size(), "3 blocks remain free on R01");
 
-        // Staff books adjacent 11:00-12:30 (90 min <= 120 min)
         Booking b2 = h.facade.book("T1", "R01", slot(11, 0, 12, 30), 5);
         assertEquals("B2", b2.getId(), "Second booking ID is B2");
         assertEquals(0, h.facade.viewFreeSlots("R01").size(), "0 blocks remain free on R01");
 
-        // Partial overlap rejected
         assertThrows(IllegalArgumentException.class,
                 () -> h.facade.book("S1", "R01", slot(10, 30, 11, 30), 2),
                 "Partial overlap rejected");
 
-        // Wrong owner cannot cancel B1
         assertThrows(IllegalArgumentException.class,
                 () -> h.facade.cancel("T1", "B1"),
                 "Non-owner cancellation rejected");
 
-        // Owner cancels B1 -> frees 2 blocks (10:00-10:30, 10:30-11:00)
         h.facade.cancel("S1", "B1");
         assertEquals(2, h.facade.viewFreeSlots("R01").size(), "Cancelling B1 restores 2 free blocks");
 
-        // Rebook freed slot and complete -> restores 2 blocks again
         Booking b3 = h.facade.book("S1", "R01", slot(10, 0, 11, 0), 4);
         assertEquals(0, h.facade.viewFreeSlots("R01").size(), "Rebooking occupies blocks again");
         h.facade.complete("S1", b3.getId());
@@ -218,7 +220,6 @@ public final class CampusBookingTest {
         h.facade.registerUser("S1", "Alice", UserCategory.STUDENT);
         h.facade.registerUser("T1", "Dr. Omar", UserCategory.STAFF);
 
-        // Rejected operations MUST emit zero events
         assertThrows(IllegalArgumentException.class,
                 () -> h.facade.book("S1", "R01", slot(10, 0, 11, 30), 2),
                 "Student 90-min rejected");
@@ -231,25 +232,21 @@ public final class CampusBookingTest {
         assertEquals(0, h.confirmations.getConfirmations().size(), "No confirmations on rejected bookings");
         assertEquals(0, h.audit.getEntries().size(), "No audit entries on rejected bookings");
 
-        // Valid CREATE -> 1 confirmation + 1 audit
         Booking b1 = h.facade.book("S1", "R01", slot(10, 0, 11, 0), 2);
         assertEquals(1, h.confirmations.getConfirmations().size(), "1 confirmation after CREATE");
         assertEquals(1, h.audit.getEntries().size(), "1 audit entry after CREATE");
         assertTrue(h.audit.getEntries().get(0).contains("CREATED"), "Audit logs CREATED");
 
-        // Valid CANCEL -> 2 confirmations + 2 audit entries
         h.facade.cancel("S1", b1.getId());
         assertEquals(2, h.confirmations.getConfirmations().size(), "2 confirmations after CANCEL");
         assertEquals(2, h.audit.getEntries().size(), "2 audit entries after CANCEL");
         assertTrue(h.audit.getEntries().get(1).contains("CANCELLED"), "Audit logs CANCELLED");
 
-        // Repeated cancel -> throws and emits NO new events
         assertThrows(IllegalStateException.class, () -> h.facade.cancel("S1", b1.getId()),
                 "Repeated cancel rejected");
         assertEquals(2, h.confirmations.getConfirmations().size(), "No confirmation on failed repeat cancel");
         assertEquals(2, h.audit.getEntries().size(), "No audit entry on failed repeat cancel");
 
-        // Valid CREATE + COMPLETE -> 4 total events
         Booking b2 = h.facade.book("T1", "M01", slot(10, 0, 12, 0), 10);
         h.facade.complete("T1", b2.getId());
         assertEquals(4, h.confirmations.getConfirmations().size(), "4 confirmations after COMPLETE");
@@ -277,44 +274,74 @@ public final class CampusBookingTest {
                 "CompleteCommand transitions to COMPLETED");
     }
 
-    private static void testEndToEndMvcAndDemo() {
-        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-        PrintStream capture = new PrintStream(buffer, true, StandardCharsets.UTF_8);
+    private static void testEndToEndMvcWalkthrough() {
+        String scriptedInput = String.join(System.lineSeparator(),
+                "1", "S1", "Alice", "STUDENT",
+                "1", "T1", "Dr. Omar", "STAFF",
+                "1", "S1", "Duplicate Alice", "STUDENT",
+                "2",
+                "3", "R01",
+                "4", "S1", "R01", "2026-12-15 10:00", "2026-12-15 11:30", "3",
+                "4", "T1", "R01", "2026-12-15 10:00", "2026-12-15 12:30", "4",
+                "4", "S1", "R01", "2026-12-15 10:00", "2026-12-15 11:00", "10",
+                "4", "S1", "R01", "2026-12-15 10:00", "2026-12-15 11:00", "3",
+                "4", "T1", "R01", "2026-12-15 11:00", "2026-12-15 12:30", "5",
+                "4", "S1", "R01", "2026-12-15 10:30", "2026-12-15 11:30", "2",
+                "3", "R01",
+                "5", "S1",
+                "6", "S1", "B1",
+                "6", "S1", "B1",
+                "7", "S1", "B1",
+                "3", "R01",
+                "4", "S1", "R01", "2026-12-15 10:00", "2026-12-15 11:00", "4",
+                "7", "S1", "B3",
+                "7", "S1", "B3",
+                "6", "S1", "B3",
+                "3", "R01",
+                "5", "S1",
+                "99",
+                "4", "S1", "R01", "10am",
+                "8"
+        ) + System.lineSeparator();
 
-        Main.runReproducibleDemo(capture);
-        String output = buffer.toString(StandardCharsets.UTF_8);
+        TestHarness h = new TestHarness();
+        ConsoleView view = new ConsoleView(new Scanner(scriptedInput), h.out);
+        BookingController controller = new BookingController(h.facade, view);
+        controller.start();
 
-        assertTrue(output.contains("Registered user S1 (Alice, STUDENT)."), "Demo registers S1");
-        assertTrue(output.contains("Registered user T1 (Dr. Omar, STAFF)."), "Demo registers T1");
+        String output = h.buffer.toString(StandardCharsets.UTF_8);
+
+        assertTrue(output.contains("Registered user S1 (Alice, STUDENT)."), "Walkthrough registers S1");
+        assertTrue(output.contains("Registered user T1 (Dr. Omar, STAFF)."), "Walkthrough registers T1");
         assertTrue(output.contains("Error: Student booking duration cannot exceed 60 minutes."),
-                "Demo exercises StudentPolicy limit");
+                "Walkthrough exercises StudentPolicy limit");
         assertTrue(output.contains("Error: Staff booking duration cannot exceed 120 minutes."),
-                "Demo exercises StaffPolicy limit");
+                "Walkthrough exercises StaffPolicy limit");
         assertTrue(output.contains("Error: Attendee count must be between 1 and 6 for facility R01."),
-                "Demo exercises capacity check");
+                "Walkthrough exercises capacity check");
         assertTrue(output.contains("[Confirmation] User S1: booking B1 confirmed"),
-                "Demo fires UserConfirmationObserver for B1");
+                "Walkthrough fires UserConfirmationObserver for B1");
         assertTrue(output.contains("| CREATED | booking=B1 |"),
-                "Demo fires AuditLogObserver for B1");
+                "Walkthrough fires AuditLogObserver for B1");
         assertTrue(output.contains("booking B2 confirmed for facility R01 (2026-12-15 11:00 to 2026-12-15 12:30)"),
-                "Demo accepts adjacent 90-min staff booking B2");
+                "Walkthrough accepts adjacent 90-min staff booking B2");
         assertTrue(output.contains("Error: Requested time overlaps an active booking for facility R01."),
-                "Demo rejects partial overlap");
+                "Walkthrough rejects partial overlap");
         assertTrue(output.contains("| CANCELLED | booking=B1 |"),
-                "Demo cancels B1 and publishes CANCELLED");
+                "Walkthrough cancels B1 and publishes CANCELLED");
         assertTrue(output.contains("Error: Booking B1 is already cancelled."),
-                "Demo rejects repeated cancel");
+                "Walkthrough rejects repeated cancel");
         assertTrue(output.contains("Error: Booking B1 is cancelled and cannot be completed."),
-                "Demo rejects completing cancelled booking");
+                "Walkthrough rejects completing cancelled booking");
         assertTrue(output.contains("| COMPLETED | booking=B3 |"),
-                "Demo completes B3 and publishes COMPLETED");
+                "Walkthrough completes B3 and publishes COMPLETED");
         assertTrue(output.contains("Error: Booking B3 is already completed."),
-                "Demo rejects repeated complete");
+                "Walkthrough rejects repeated complete");
         assertTrue(output.contains("Error: Invalid menu choice '99'."),
-                "Demo handles invalid menu choice cleanly");
+                "Walkthrough handles invalid menu choice cleanly");
         assertTrue(output.contains("Error: Invalid date/time format."),
-                "Demo handles invalid date format cleanly");
-        assertTrue(output.contains("Goodbye."), "Demo exits cleanly");
+                "Walkthrough handles invalid date format cleanly");
+        assertTrue(output.contains("Goodbye."), "Walkthrough exits cleanly");
     }
 
     private static TimeSlot slot(int startHour, int startMin, int endHour, int endMin) {
@@ -372,7 +399,7 @@ public final class CampusBookingTest {
         final AuditLogObserver audit = new AuditLogObserver(out);
         final BookingEventPublisher publisher = new BookingEventPublisher();
         final UserRegistry users = new UserRegistry();
-        final FacilityCatalog facilities = new FacilityCatalog(Main.createSeedFacilities());
+        final FacilityCatalog facilities = new FacilityCatalog(createSeedFacilities());
         final BookingService service;
         final CampusBookingFacade facade;
 

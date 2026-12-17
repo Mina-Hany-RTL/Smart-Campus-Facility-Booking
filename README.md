@@ -67,7 +67,7 @@ Smart-Campus-Facility-Booking/
 │   └── Smart_Campus_Facility_Booking_Report.pdf   # 3–5 page formal design report with cover page
 └── src/
     ├── main/java/campusbooking/
-    │   ├── Main.java                              # Composition root: seeds R01/M01, wires patterns, supports --demo
+    │   ├── Main.java                              # Composition root: seeds R01/M01, wires patterns, starts menu
     │   ├── ConsoleView.java                       # MVC View: console prompts, parsing, formatted output
     │   ├── BookingController.java                 # MVC Controller & Command Invoker: 8-option menu + error handling
     │   ├── BookingCommand.java                    # Command interface: execute()
@@ -127,10 +127,7 @@ javac --release 17 -d target/classes (Get-ChildItem src/main/java/campusbooking/
 # 2. Run interactive console application
 java -cp target/classes campusbooking.Main
 
-# 3. OR run the one-command reproducible demonstration (all 6 patterns)
-java -cp target/classes campusbooking.Main --demo
-
-# 4. Compile & run the automated verification test suite
+# 3. Compile & run the automated verification test suite (9 test groups covering all 6 patterns)
 javac --release 17 -cp target/classes -d target/test-classes src/test/java/campusbooking/CampusBookingTest.java
 java -cp "target/classes;target/test-classes" campusbooking.CampusBookingTest
 ```
@@ -143,9 +140,6 @@ javac --release 17 -d target/classes src/main/java/campusbooking/*.java
 # Interactive mode
 java -cp target/classes campusbooking.Main
 
-# Reproducible automated demo mode
-java -cp target/classes campusbooking.Main --demo
-
 # Automated test suite
 javac --release 17 -cp target/classes -d target/test-classes src/test/java/campusbooking/CampusBookingTest.java
 java -cp "target/classes:target/test-classes" campusbooking.CampusBookingTest
@@ -154,15 +148,13 @@ java -cp "target/classes:target/test-classes" campusbooking.CampusBookingTest
 ### Option C — Apache Maven CLI
 ```bash
 mvn compile exec:java
-# Reproducible demo mode:
-mvn compile exec:java -Dexec.args="--demo"
 ```
 
 ---
 
 ## 6. Exact Demonstration Sequence (Features & All 6 Patterns)
 
-Use either `java -cp target/classes campusbooking.Main --demo` for an automatic replay, or follow the exact interactive sequence below during the live discussion:
+Follow the exact interactive sequence below during the live demonstration (this same sequence is also verified automatically in `CampusBookingTest`):
 
 | Step | Menu Option | Exact Inputs | Expected Output / Behavior | Patterns Exercised |
 | :-: | :-: | :--- | :--- | :--- |
