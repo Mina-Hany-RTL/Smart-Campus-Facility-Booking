@@ -12,11 +12,16 @@ public final class Booking {
 
     public Booking(String id, CampusUser user, Facility facility,
                    TimeSlot timeSlot, int attendeeCount) {
-
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Booking ID must not be null or blank.");
+        }
+        if (attendeeCount <= 0) {
+            throw new IllegalArgumentException("Attendee count must be positive.");
+        }
         this.id = id;
-        this.user = user ;
-        this.facility = facility;
-        this.timeSlot = timeSlot;
+        this.user = Objects.requireNonNull(user, "user");
+        this.facility = Objects.requireNonNull(facility, "facility");
+        this.timeSlot = Objects.requireNonNull(timeSlot, "timeSlot");
         this.attendeeCount = attendeeCount;
         this.state = new ActiveState(this);
     }
@@ -58,7 +63,7 @@ public final class Booking {
     }
 
     void setState(BookingState next) {
-        this.state = next;
+        this.state = Objects.requireNonNull(next, "next");
     }
 
     @Override
