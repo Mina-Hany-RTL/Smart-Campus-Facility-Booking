@@ -62,8 +62,8 @@ Smart-Campus-Facility-Booking/
 ├── pom.xml                                        # Maven / NetBeans project descriptor (Java 17)
 ├── README.md                                      # Project documentation, setup, and demo walkthrough
 ├── docs/
-│   ├── UML_Class_Diagram.png                      # High-resolution full project UML class diagram
-│   ├── UML_Class_Diagram.svg                      # Scalable vector UML class diagram
+│   ├── UML_Class_Diagram.pdf                      # Full zoomable vector UML class diagram (all 29 types)
+│   ├── UML_Class_Diagram_Simplified.pdf           # Simplified discussion-view UML class diagram
 │   └── Smart_Campus_Facility_Booking_Report.pdf   # 3–5 page formal design report with cover page
 └── src/
     └── main/java/campusbooking/
@@ -171,6 +171,6 @@ Follow the exact interactive sequence below during the live demonstration:
 ## 7. Deliverables Included
 
 - **Source Code:** Complete NetBeans/Maven Java 17 project (`src/main/java/campusbooking/`).
-- **UML Class Diagram:** [`docs/UML_Class_Diagram.png`](docs/UML_Class_Diagram.png) (and scalable [`docs/UML_Class_Diagram.svg`](docs/UML_Class_Diagram.svg)) showing all 29 production types (23 classes, 4 interfaces, 2 enums), fields, methods, visibility modifiers, explicit MVC boundaries, and all six design patterns.
+- **UML Class Diagrams:** [`docs/UML_Class_Diagram.pdf`](docs/UML_Class_Diagram.pdf) (full zoomable vector diagram showing all 29 production types, fields, methods, visibility modifiers, explicit MVC boundaries, and all six design patterns) and [`docs/UML_Class_Diagram_Simplified.pdf`](docs/UML_Class_Diagram_Simplified.pdf) (simplified discussion view).
 - **Design Report (3–5 pages):** [`docs/Smart_Campus_Facility_Booking_Report.pdf`](docs/Smart_Campus_Facility_Booking_Report.pdf) covering the problem overview, six design problems & justifications, pattern-role-to-class traceability, demo instructions, and member contributions.
 - **README:** This document (`README.md`).
