@@ -9,7 +9,7 @@ import java.util.Scanner;
 
 /** Application entry point that seeds sample facilities, wires all patterns, and starts the menu. */
 public class Main {
-    public static final LocalDate DEMO_DATE = LocalDate.of(2026, 12, 15);
+    public static final LocalDate DEMO_DATE = LocalDate.of(2026, 12, 23);
 
     public static void main(String[] args) {
         // 1. Seed sample facilities with consecutive 30-minute time blocks

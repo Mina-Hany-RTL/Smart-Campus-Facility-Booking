@@ -31,7 +31,7 @@ The **Smart Campus Facility Booking System** is a cohesive, in-memory Java conso
 
 ### Seeded Sample Data (at Startup)
 
-Fixed demo date: **`2026-12-15`** | Input date/time format: **`yyyy-MM-dd HH:mm`**
+Fixed demo date: **`2026-12-23`** | Input date/time format: **`yyyy-MM-dd HH:mm`**
 
 | Facility ID | Type | Capacity | Scheduled 30-Minute Blocks |
 | :--- | :--- | :---: | :--- |
@@ -151,13 +151,13 @@ Follow the exact interactive sequence below during the live demonstration:
 | **2** | `1` (Register user) | `T1` → `Dr. Omar` → `STAFF` | `Registered user T1 (Dr. Omar, STAFF).` Assigns `StaffPolicy` (120-min max). | **MVC**, **Facade**, **Strategy** |
 | **3** | `1` (Duplicate user) | `S1` → `Duplicate Alice` → `STUDENT` | `Error: User ID already registered: S1` (returns cleanly to menu). | **MVC**, **Facade** |
 | **4** | `2` (Browse facilities) | *(none)* | Lists `R01` (Study Room, cap 6) and `M01` (Meeting Room, cap 12). | **MVC**, **Facade** |
-| **5** | `3` (View free slots) | `R01` | Shows all 5 free 30-min blocks on `2026-12-15` (`10:00`–`12:30`). | **MVC**, **Facade** |
-| **6** | `4` (Student > 60 min) | `S1`, `R01`, `2026-12-15 10:00`, `2026-12-15 11:30`, `3` | `Error: Student booking duration cannot exceed 60 minutes.` **0 observer events.** | **Command**, **Strategy** (`StudentPolicy`) |
-| **7** | `4` (Staff > 120 min) | `T1`, `R01`, `2026-12-15 10:00`, `2026-12-15 12:30`, `4` | `Error: Staff booking duration cannot exceed 120 minutes.` **0 observer events.** | **Command**, **Strategy** (`StaffPolicy`) |
-| **8** | `4` (Over capacity) | `S1`, `R01`, `2026-12-15 10:00`, `2026-12-15 11:00`, `10` | `Error: Attendee count must be between 1 and 6 for facility R01.` **0 observer events.** | **Command**, **Facade** |
-| **9** | `4` (Valid student book) | `S1`, `R01`, `2026-12-15 10:00`, `2026-12-15 11:00`, `3` | Booking `B1` created (`ACTIVE`). Both `[Confirmation]` and `[Audit] ... CREATED` print. | **MVC**, **Command**, **Facade**, **Strategy**, **State**, **Observer** |
-| **10** | `4` (Valid staff adjacent) | `T1`, `R01`, `2026-12-15 11:00`, `2026-12-15 12:30`, `5` | Booking `B2` created (`ACTIVE`, 90 min ≤ 120 min, adjacent to `B1` allowed). Both observers print. | **Command**, **Strategy** (`StaffPolicy`), **Observer** |
-| **11** | `4` (Partial overlap) | `S1`, `R01`, `2026-12-15 10:30`, `2026-12-15 11:30`, `2` | `Error: Requested time overlaps an active booking for facility R01.` **0 observer events.** | **Command**, **Facade** |
+| **5** | `3` (View free slots) | `R01` | Shows all 5 free 30-min blocks on `2026-12-23` (`10:00`–`12:30`). | **MVC**, **Facade** |
+| **6** | `4` (Student > 60 min) | `S1`, `R01`, `2026-12-23 10:00`, `2026-12-23 11:30`, `3` | `Error: Student booking duration cannot exceed 60 minutes.` **0 observer events.** | **Command**, **Strategy** (`StudentPolicy`) |
+| **7** | `4` (Staff > 120 min) | `T1`, `R01`, `2026-12-23 10:00`, `2026-12-23 12:30`, `4` | `Error: Staff booking duration cannot exceed 120 minutes.` **0 observer events.** | **Command**, **Strategy** (`StaffPolicy`) |
+| **8** | `4` (Over capacity) | `S1`, `R01`, `2026-12-23 10:00`, `2026-12-23 11:00`, `10` | `Error: Attendee count must be between 1 and 6 for facility R01.` **0 observer events.** | **Command**, **Facade** |
+| **9** | `4` (Valid student book) | `S1`, `R01`, `2026-12-23 10:00`, `2026-12-23 11:00`, `3` | Booking `B1` created (`ACTIVE`). Both `[Confirmation]` and `[Audit] ... CREATED` print. | **MVC**, **Command**, **Facade**, **Strategy**, **State**, **Observer** |
+| **10** | `4` (Valid staff adjacent) | `T1`, `R01`, `2026-12-23 11:00`, `2026-12-23 12:30`, `5` | Booking `B2` created (`ACTIVE`, 90 min ≤ 120 min, adjacent to `B1` allowed). Both observers print. | **Command**, **Strategy** (`StaffPolicy`), **Observer** |
+| **11** | `4` (Partial overlap) | `S1`, `R01`, `2026-12-23 10:30`, `2026-12-23 11:30`, `2` | `Error: Requested time overlaps an active booking for facility R01.` **0 observer events.** | **Command**, **Facade** |
 | **12** | `3` & `5` (Inspect state) | Free slots: `R01`; List bookings: `S1` | `R01` shows `(No free slots available)`; `S1` lists `B1` with `Status: ACTIVE`. | **MVC**, **Facade**, **State** |
 | **13** | `6` (Cancel booking) | `S1`, `B1` | `B1` transitions `ACTIVE → CANCELLED`; both `[Confirmation]` and `[Audit] ... CANCELLED` print. | **Command** (`CancelCommand`), **State** (`ActiveState` → `CancelledState`), **Observer** |
 | **14** | `6` & `7` (Repeat actions) | Cancel `S1`/`B1`; Complete `S1`/`B1` | Rejected by `CancelledState` (`already cancelled` / `cannot be completed`). **0 observer events.** | **Command**, **State** (`CancelledState`) |
