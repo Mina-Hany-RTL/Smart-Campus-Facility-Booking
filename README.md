@@ -66,43 +66,41 @@ Smart-Campus-Facility-Booking/
 │   ├── UML_Class_Diagram.svg                      # Scalable vector UML class diagram
 │   └── Smart_Campus_Facility_Booking_Report.pdf   # 3–5 page formal design report with cover page
 └── src/
-    ├── main/java/campusbooking/
-    │   ├── Main.java                              # Composition root: seeds R01/M01, wires patterns, starts menu
-    │   ├── ConsoleView.java                       # MVC View: console prompts, parsing, formatted output
-    │   ├── BookingController.java                 # MVC Controller & Command Invoker: 8-option menu + error handling
-    │   ├── BookingCommand.java                    # Command interface: execute()
-    │   ├── BookCommand.java                       # Concrete Command -> facade.book(...)
-    │   ├── CancelCommand.java                     # Concrete Command -> facade.cancel(...)
-    │   ├── CompleteCommand.java                   # Concrete Command -> facade.complete(...)
-    │   ├── CampusBookingFacade.java               # Facade: single application entry point
-    │   ├── BookingService.java                    # Core service: validates rules, manages bookings, publishes events
-    │   ├── FacilityCatalog.java                   # In-memory repository of seeded facilities
-    │   ├── UserRegistry.java                      # In-memory user registry assigning StudentPolicy / StaffPolicy
-    │   ├── Booking.java                           # Domain entity & State Context
-    │   ├── CampusUser.java                        # Immutable user entity & Strategy Context
-    │   ├── UserCategory.java                      # Enum: STUDENT, STAFF
-    │   ├── Facility.java                          # Immutable facility with capacity & sorted 30-min blocks
-    │   ├── TimeSlot.java                          # Immutable half-open interval [start, end) with overlap logic
-    │   ├── BookingPolicy.java                     # Strategy interface: validateDuration(Duration)
-    │   ├── StudentPolicy.java                     # Concrete Strategy: <= 60 minutes
-    │   ├── StaffPolicy.java                       # Concrete Strategy: <= 120 minutes
-    │   ├── BookingState.java                      # State interface: cancel, complete, isActive, getStatus
-    │   ├── ActiveState.java                       # Concrete State: allows cancel() and complete()
-    │   ├── CancelledState.java                    # Concrete State: terminal, releases slot, rejects repeats
-    │   ├── CompletedState.java                    # Concrete State: terminal, releases slot, rejects repeats
-    │   ├── BookingEventType.java                  # Enum: CREATED, CANCELLED, COMPLETED
-    │   ├── BookingEvent.java                      # Immutable event snapshot with timestamp
-    │   ├── BookingObserver.java                   # Observer interface: onBookingChanged(BookingEvent)
-    │   ├── BookingEventPublisher.java             # Subject: subscribe, unsubscribe, publish
-    │   ├── UserConfirmationObserver.java          # Concrete Observer #1: prints & records user confirmations
-    │   └── AuditLogObserver.java                  # Concrete Observer #2: prints & records timestamped audit logs
-    └── test/java/campusbooking/
-        └── CampusBookingTest.java                 # Self-contained automated verification suite (9 test groups)
+    └── main/java/campusbooking/
+        ├── Main.java                              # Composition root: seeds R01/M01, wires patterns, starts menu
+        ├── ConsoleView.java                       # MVC View: console prompts, parsing, formatted output
+        ├── BookingController.java                 # MVC Controller & Command Invoker: 8-option menu + error handling
+        ├── BookingCommand.java                    # Command interface: execute()
+        ├── BookCommand.java                       # Concrete Command -> facade.book(...)
+        ├── CancelCommand.java                     # Concrete Command -> facade.cancel(...)
+        ├── CompleteCommand.java                   # Concrete Command -> facade.complete(...)
+        ├── CampusBookingFacade.java               # Facade: single application entry point
+        ├── BookingService.java                    # Core service: validates rules, manages bookings, publishes events
+        ├── FacilityCatalog.java                   # In-memory repository of seeded facilities
+        ├── UserRegistry.java                      # In-memory user registry assigning StudentPolicy / StaffPolicy
+        ├── Booking.java                           # Domain entity & State Context
+        ├── CampusUser.java                        # Immutable user entity & Strategy Context
+        ├── UserCategory.java                      # Enum: STUDENT, STAFF
+        ├── Facility.java                          # Immutable facility with capacity & sorted 30-min blocks
+        ├── TimeSlot.java                          # Immutable half-open interval [start, end) with overlap logic
+        ├── BookingPolicy.java                     # Strategy interface: validateDuration(Duration)
+        ├── StudentPolicy.java                     # Concrete Strategy: <= 60 minutes
+        ├── StaffPolicy.java                       # Concrete Strategy: <= 120 minutes
+        ├── BookingState.java                      # State interface: cancel, complete, isActive, getStatus
+        ├── ActiveState.java                       # Concrete State: allows cancel() and complete()
+        ├── CancelledState.java                    # Concrete State: terminal, releases slot, rejects repeats
+        ├── CompletedState.java                    # Concrete State: terminal, releases slot, rejects repeats
+        ├── BookingEventType.java                  # Enum: CREATED, CANCELLED, COMPLETED
+        ├── BookingEvent.java                      # Immutable event snapshot with timestamp
+        ├── BookingObserver.java                   # Observer interface: onBookingChanged(BookingEvent)
+        ├── BookingEventPublisher.java             # Subject: subscribe, unsubscribe, publish
+        ├── UserConfirmationObserver.java          # Concrete Observer #1: prints & records user confirmations
+        └── AuditLogObserver.java                  # Concrete Observer #2: prints & records timestamped audit logs
 ```
 
 ---
 
-## 5. Prerequisites & How to Build, Run, and Test
+## 5. Prerequisites & How to Build and Run
 
 ### Java Version
 - **Target / Source Level:** Java 17 (`<maven.compiler.release>17</maven.compiler.release>`)
@@ -112,7 +110,6 @@ Smart-Campus-Facility-Booking/
 ### Option A — NetBeans IDE (Recommended for Course Submission)
 1. Open **Apache NetBeans** → **File → Open Project…** and select the `Smart-Campus-Facility-Booking` folder (detected automatically via `pom.xml`).
 2. Press **F6** (Run Project) to launch `campusbooking.Main` in interactive console mode.
-3. To run the automated test suite inside NetBeans, right-click `src/test/java/campusbooking/CampusBookingTest.java` → **Run File** (`Shift+F6`).
 
 ### Option B — Command Line with `javac` / `java` (No Maven Required)
 
@@ -121,28 +118,20 @@ From inside the `Smart-Campus-Facility-Booking` directory:
 **Windows (PowerShell):**
 ```powershell
 # 1. Compile main sources (Java 17 bytecode)
-New-Item -ItemType Directory -Force -Path target/classes, target/test-classes | Out-Null
+New-Item -ItemType Directory -Force -Path target/classes | Out-Null
 javac --release 17 -d target/classes (Get-ChildItem src/main/java/campusbooking/*.java)
 
 # 2. Run interactive console application
 java -cp target/classes campusbooking.Main
-
-# 3. Compile & run the automated verification test suite (9 test groups covering all 6 patterns)
-javac --release 17 -cp target/classes -d target/test-classes src/test/java/campusbooking/CampusBookingTest.java
-java -cp "target/classes;target/test-classes" campusbooking.CampusBookingTest
 ```
 
 **macOS / Linux (Bash):**
 ```bash
-mkdir -p target/classes target/test-classes
+mkdir -p target/classes
 javac --release 17 -d target/classes src/main/java/campusbooking/*.java
 
 # Interactive mode
 java -cp target/classes campusbooking.Main
-
-# Automated test suite
-javac --release 17 -cp target/classes -d target/test-classes src/test/java/campusbooking/CampusBookingTest.java
-java -cp "target/classes:target/test-classes" campusbooking.CampusBookingTest
 ```
 
 ### Option C — Apache Maven CLI
@@ -154,7 +143,7 @@ mvn compile exec:java
 
 ## 6. Exact Demonstration Sequence (Features & All 6 Patterns)
 
-Follow the exact interactive sequence below during the live demonstration (this same sequence is also verified automatically in `CampusBookingTest`):
+Follow the exact interactive sequence below during the live demonstration:
 
 | Step | Menu Option | Exact Inputs | Expected Output / Behavior | Patterns Exercised |
 | :-: | :-: | :--- | :--- | :--- |
@@ -181,7 +170,7 @@ Follow the exact interactive sequence below during the live demonstration (this 
 
 ## 7. Deliverables Included
 
-- **Source Code & Tests:** Complete NetBeans/Maven Java 17 project (`src/main/java/campusbooking/` + `src/test/java/campusbooking/CampusBookingTest.java`).
+- **Source Code:** Complete NetBeans/Maven Java 17 project (`src/main/java/campusbooking/`).
 - **UML Class Diagram:** [`docs/UML_Class_Diagram.png`](docs/UML_Class_Diagram.png) (and scalable [`docs/UML_Class_Diagram.svg`](docs/UML_Class_Diagram.svg)) showing all 29 production types (23 classes, 4 interfaces, 2 enums), fields, methods, visibility modifiers, explicit MVC boundaries, and all six design patterns.
 - **Design Report (3–5 pages):** [`docs/Smart_Campus_Facility_Booking_Report.pdf`](docs/Smart_Campus_Facility_Booking_Report.pdf) covering the problem overview, six design problems & justifications, pattern-role-to-class traceability, demo instructions, and member contributions.
 - **README:** This document (`README.md`).
